@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HyperPanel</title>
+<link rel="stylesheet" href="screen.css">
+<script src="launcher.js" defer></script>
+</head>
+<body>
+<main class="screen">
+<div class="brand"><span aria-hidden="true">▰</span> HyperPanel</div>
+<h1>Мой сервер</h1>
+<p id="connection" role="status">Введи адрес, который показал установщик HyperPanel Server.</p>
+<form>
+<label for="server">Адрес Tailscale</label>
+<input id="server" required autofocus maxlength="262" placeholder="server.example.ts.net" autocomplete="off" spellcheck="false">
+<button id="retry" type="submit">Подключиться</button>
+</form>
+<p class="foot">Beta · HTTPS через Tailscale</p>
+</main></body></html>

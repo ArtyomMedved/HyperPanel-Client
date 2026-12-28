@@ -1,0 +1,130 @@
+.shell {
+  background: #0b111b;
+  font: 14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  color: #e8f0fb;
+  font-variant-numeric: tabular-nums;
+  grid-template-columns: 248px minmax(0,1fr);
+}
+.shell .sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  gap: 24px;
+  padding: 25px 14px 18px;
+  background: #101925;
+  border-color: #233043;
+}
+.shell .sidebar .brand { display: flex; align-items: center; letter-spacing: -.6px; text-decoration: none }
+.shell .brand-mark { display: flex; align-items: center; justify-content: center; background: #76e7cf; font-size: 0; width: 32px; height: 32px; border-radius: 9px }
+.shell .brand-mark::before { content: ""; width: 15px; height: 4px; background: #0b292d; box-shadow: 0 6px #0b292d; transform: translateY(-3px) skew(-22deg) }
+.shell .sidebar .nav a { display: flex; align-items: center; gap: 10px; padding: 10px 9px; border-radius: 9px; white-space: nowrap; flex: none }
+.shell .nav svg { flex: none }
+.shell .nav a[aria-current] { color: #8ff5dc; background: #193438; box-shadow: none }
+.shell .app-tools { border-top: 1px solid #28374a; padding: 16px 8px 0; gap: 14px }
+.shell .app-tools button { justify-content: center }
+.shell .workspace { padding: 28px clamp(20px,3vw,50px) 48px }
+.shell .workspace > header { margin-bottom: 24px }
+.shell .workspace h1 { letter-spacing: -.8px }
+.shell .workspace h2 { font-size: 17px; letter-spacing: -.3px }
+.shell .workspace .card { border-color: #263549; background: #121d2b; border-radius: 14px }
+.shell .workspace .metric { font-size: clamp(20px,2vw,28px); letter-spacing: -.5px; color: #d5faf2 }
+.shell .workspace .table th { color: #a5b9d1; font-weight: 550 }
+.shell .workspace .table tbody tr:hover { background: #1b293b }
+.shell .workspace summary { cursor: pointer }
+.shell .workspace button, .shell .button { border-radius: 9px }
+.shell .workspace button:not(:disabled):hover, .shell .button:hover { filter: brightness(1.17); text-decoration: none }
+.shell .workspace .primary { background: #76e7cf; border-color: #76e7cf }
+.shell .workspace > #content > details.card:first-child { padding: 12px 16px; margin-bottom: 16px }
+@media(max-width: 780px) {
+  .shell { grid-template-columns: minmax(0,1fr) }
+  .shell .sidebar { position: static; height: auto; gap: 10px; padding: 14px 12px 10px; min-width: 0 }
+  .shell .sidebar .nav { display: flex; flex-wrap: nowrap; overflow-x: auto; padding: 3px; min-width: 0 }
+  .shell .app-tools { display: flex; flex-wrap: wrap; margin: 0; padding: 8px 4px 0; justify-content: space-between; align-items: center }
+  .shell .workspace { padding: 16px 12px 32px }
+  .shell .workspace .row > * { max-width: 100% }
+  .shell .workspace .card { padding: 14px }
+}
+
+/* Live host and history */
+.host-overview .workspace > header .button.primary { gap: 10px }
+.host-overview .workspace > header .button.primary::before {
+  content: ""; width: 14px; height: 9px; border: 1.5px solid currentColor;
+  border-radius: 2px; box-shadow: 0 5px 0 -3px currentColor; margin-bottom: 3px;
+}
+.shell .host-monitor { margin-top: 28px }
+.shell .host-monitor > h2 { margin: 0; font-size: 20px; letter-spacing: -.5px }
+.shell .host-monitor > p { font-size: 13px; margin: 4px 0 14px }
+.shell .host-monitor-grid { gap: 12px; grid-template-columns: repeat(2, minmax(0,1fr)) }
+.shell .host-monitor-grid .card { --accent: #76e7cf; padding: 17px; overflow-wrap: anywhere }
+.shell .host-monitor-grid .card:nth-child(2) { --accent: #adb9ff }
+.shell .host-monitor-grid .card:nth-child(3) { --accent: #f3be7d }
+.shell .host-monitor-grid .metric { color: var(--accent); margin: 4px 0; font-size: 23px }
+.shell .host-monitor-grid h2 { margin: 0 0 6px; font-size: 15px; font-weight: 600 }
+.shell .host-monitor-grid h3 { font-size: 14px; margin: 18px 0 6px }
+.shell .host-monitor-grid .key-list { grid-template-columns: 1fr auto; margin: 8px 0 0; font-size: 12px; gap: 5px 10px }
+.shell .host-monitor-grid dd { text-align: right }
+.shell .host-monitor-grid .muted, .shell .host-monitor-grid .load-row { font-size: 12px }
+.shell .host-monitor-grid .load-row { grid-template-columns: minmax(42px,auto) minmax(22px,1fr) 44px }
+.shell .host-monitor-grid .load-row span:last-child { text-align: right }
+.shell .host-monitor-grid progress { accent-color: var(--accent); height: 6px }
+.shell .host-monitor-grid .load-history { margin: 12px 0; height: 56px }
+.shell .host-monitor-grid .cpu-threads { grid-template-columns: repeat(auto-fit,minmax(134px,1fr)) }
+.shell .host-monitor > article .table { font-size: 13px; font-variant-numeric: tabular-nums }
+.shell .host-monitor > article .table td:last-child { min-width: 90px }
+.shell .host-monitor > article .table-wrap { margin-top: 14px }
+.host-history .shell #content .grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
+.host-history .shell #content canvas { margin-top: 12px; display: block }
+.host-history .shell #content .card p { font-size: 13px; font-variant-numeric: tabular-nums }
+@media (min-width: 1070px) {
+  .shell .host-monitor-grid { grid-template-columns: repeat(6,minmax(0,1fr)) }
+  .shell .host-monitor-grid .card { grid-column: span 2 }
+  .shell .host-monitor-grid .card:nth-child(n+4) { grid-column: span 3 }
+}
+@media (max-width: 610px), (min-width:781px) and (max-width: 850px) {
+  .shell .host-monitor-grid, .host-history .shell #content .grid { grid-template-columns: minmax(0,1fr) }
+}
+
+/* Native desktop and VM viewer */
+body.desktop-view { color-scheme: dark; font: 14px/1.45 -apple-system,system-ui,sans-serif; background:#0b111b; color:#e8f0fb }
+.desktop-view main { width: auto; margin: 0 auto; padding: 18px clamp(12px,2vw,32px); max-width: 1920px }
+.desktop-view header { gap: 18px; margin-bottom: 16px }
+.desktop-view header a { text-decoration: none; color: #87e9d4 }
+.desktop-view header a:hover { text-decoration: underline }
+.desktop-view h1 { font-size: 21px; letter-spacing: -.45px; flex: 1 1 260px; overflow-wrap: anywhere }
+.desktop-view .toolbar { gap: 8px; margin-bottom: 10px }
+.desktop-view .toolbar label { display: flex; align-items: center; gap: 6px; color: #acbdd1; font-size: 13px }
+.desktop-view button, .desktop-view select {
+  color: #e8f0fb; background: #182537; border: 1px solid #33475e;
+  font: inherit; border-radius: 8px; min-height: 36px; padding: 7px 10px;
+}
+.desktop-view button:enabled:hover, .desktop-view select:hover { background:#253950 }
+.desktop-view #focus:enabled { color: #092721; background:#76e7cf; border-color:#76e7cf; font-weight: 600 }
+.desktop-view .telemetry { display:flex; flex-wrap:wrap; gap: 5px 16px; min-height: 24px; margin-bottom: 6px; color:#aabed5; font: 12px/1.6 ui-monospace,monospace }
+.desktop-view .telemetry span:empty { display: none }
+.desktop-view #fps { color:#82e8d1 }
+.desktop-view #startup { margin-left:auto }
+.desktop-view #display { border-radius: 12px; background:#05080e }
+.desktop-view #display[data-state=connecting]::before {
+  content:""; width: 26px; height:26px; border: 3px solid #243b4c; border-top-color: #76e7cf;
+  border-radius: 50%; animation: hp-spin .9s linear infinite;
+}
+@keyframes hp-spin { to { transform:rotate(360deg) } }
+@media (prefers-reduced-motion: reduce) { .desktop-view #display[data-state=connecting]::before { animation:none } }
+.desktop-view #display:not(:fullscreen) #frame { width: min(100%, calc(max(180px, 100vh - 244px) * var(--screen-ratio,1.33333))) }
+.desktop-view #status { color: #b7c8dc }
+.desktop-view #inputStatus:empty { display: none }
+.desktop-view button:focus-visible, .desktop-view select:focus-visible { outline:2px solid #76e7cf; outline-offset:2px }
+
+#content .item[data-terminal] .ssh-terminal {
+  display:flex; flex-wrap:wrap; gap:12px; align-items:end; max-width:none;
+}
+#content .ssh-terminal label { flex:1 1 190px; min-width:0 }
+#content .ssh-terminal input { min-width:0; width:100%; min-height:42px }
+#content .ssh-terminal button.primary {
+  min-height:42px; background:#76e7cf; color:#0a2522; border-color:transparent; font-weight:650;
+}
+#content .ssh-terminal button::before { content:'>_'; margin-right:8px; font-family:monospace }
+#content .item[data-terminal] details { margin-top:12px }
+#content .item[data-terminal] summary { cursor:pointer; color:#94b1c9; font-size:13px }
+#content .item[data-terminal] code { overflow-wrap:anywhere; white-space:pre-wrap }
