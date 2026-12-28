@@ -1,0 +1,117 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Diagnostics;
+using System.Drawing;
+using System.Reflection;
+using System.Text.RegularExpressions;
+using System.Windows.Forms;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+
+[assembly: AssemblyTitle("HyperPanel Client")]
+[assembly: AssemblyVersion("0.3.0.2")]
+[assembly: AssemblyInformationalVersion("0.3.0-beta.2")]
+class Client : Form {
+    const string Home="https://launcher.hyperpanel.invalid/index.html";
+    readonly WebView2 view=new WebView2();
+    readonly string nonce=Guid.NewGuid().ToString("N");
+    string server;
+    static readonly string root=AppDomain.CurrentDomain.BaseDirectory;
+    static readonly string profile=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"HyperPanelClient","WebView2");
+    readonly bool smoke;
+    public Client(bool test){
+        smoke=test;
+        Text="HyperPanel"; StartPosition=FormStartPosition.CenterScreen;
+        AutoScaleMode=AutoScaleMode.Dpi; AutoScaleDimensions=new SizeF(96,96);
+        ClientSize=new Size(1160,760);MinimumSize=new Size(420,490);
+        Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        BackColor=Color.FromArgb(9,15,24);
+        view.DefaultBackgroundColor=BackColor;view.Dock=DockStyle.Fill;
+        var menu=new MenuStrip();
+        var sections=new ToolStripMenuItem("Разделы");
+        string[] labels={"Обзор хоста","Рабочий стол","Виртуальные машины","Доступ SSH / RDP","Хранилище","Виртуальная сеть","История нагрузки","Журнал операций"};
+        string[] paths={"/","/host-desktop","/vms","/connections","/storage","/network","/history","/activity"};
+        for(int i=0;i<paths.Length;i++){
+            string path=paths[i];
+            sections.DropDownItems.Add(labels[i],null,(s,e)=>{if(server!=null)view.CoreWebView2.Navigate("https://"+server+path);});
+        }
+        sections.DropDownItems.Add(new ToolStripSeparator());
+        sections.DropDownItems.Add("Обновить",null,(s,e)=>{if(view.CoreWebView2!=null)view.Reload();});
+        sections.DropDownItems.Add("Сменить сервер",null,(s,e)=>{if(view.CoreWebView2!=null){server=null;view.CoreWebView2.Navigate(Home);}});
+        menu.Items.Add(sections); MainMenuStrip=menu;
+        Controls.Add(view);Controls.Add(menu);
+        Shown+=Open;
+    }
+    async void Open(object sender,EventArgs e){
+        try{
+            var env=await CoreWebView2Environment.CreateAsync(null,smoke?Path.Combine(root,"TestProfile"):profile);
+            await view.EnsureCoreWebView2Async(env);
+            var browser=view.CoreWebView2;
+            browser.Settings.IsPasswordAutosaveEnabled=false;
+            browser.Settings.IsGeneralAutofillEnabled=false;
+            browser.Settings.AreHostObjectsAllowed=false;
+            browser.Settings.IsWebMessageEnabled=false;
+            browser.Settings.IsStatusBarEnabled=false;
+            browser.SetVirtualHostNameToFolderMapping("launcher.hyperpanel.invalid",Path.Combine(root,"ui"),CoreWebView2HostResourceAccessKind.Deny);
+            browser.NewWindowRequested+=(s,a)=>a.Handled=true;
+            browser.NavigationStarting+=Navigate;
+            using(var script=new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("desktop.js")))
+                await browser.AddScriptToExecuteOnDocumentCreatedAsync(script.ReadToEnd().Replace("HP_NONCE_VALUE",nonce));
+            if(smoke)browser.NavigationCompleted+=async(s,a)=>{
+                try{
+                    string result=await browser.ExecuteScriptAsync("!!(document.querySelector('#server') && document.querySelector('form').onsubmit && getComputedStyle(document.body).backgroundColor !== 'rgba(0, 0, 0, 0)')");
+                    Environment.ExitCode=a.IsSuccess && result=="true"?0:2;
+                }catch{Environment.ExitCode=3;}
+                Close();
+            };
+            browser.Navigate(Home);
+        }catch(Exception error){
+            if(!smoke)MessageBox.Show("Не удалось открыть приложение. Проверьте Microsoft Edge WebView2 Runtime.\n"+error.Message,"HyperPanel");
+            Environment.ExitCode=1;Close();
+        }
+    }
+    static bool Host(string name){
+        return name.Length<=253 && Regex.IsMatch(name,@"\A(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.){2,}ts\.net\z");
+    }
+    static bool Target(string id,string login){
+        Guid parsed;
+        return Guid.TryParseExact(id,"D",out parsed)&&parsed.ToString()==id&&Regex.IsMatch(login,@"\A[A-Za-z_][A-Za-z0-9_.-]{0,47}\z");
+    }
+    void Navigate(object s,CoreWebView2NavigationStartingEventArgs a){
+        if(a.Uri==Home&&server==null)return;
+        a.Cancel=true;
+        Uri u;
+        if(!Uri.TryCreate(a.Uri,UriKind.Absolute,out u)||u.Scheme!="https"||!u.IsDefaultPort||u.UserInfo!=""||!Host(u.Host)||smoke)return;
+        if(server==null && u.AbsolutePath=="/desktop/login" && u.Query=="" && !a.IsRedirected)server=u.Host;
+        if(server!=u.Host)return;
+        if(!u.AbsolutePath.StartsWith("/_mac/ssh/",StringComparison.Ordinal)){a.Cancel=false;return;}
+        string[] parts=u.AbsolutePath.Split('/');
+        if(parts.Length!=6||parts[3]!=nonce||!Target(parts[4],parts[5])||a.IsRedirected)return;
+        var current=new Uri(view.CoreWebView2.Source);
+        if(current.Host!=server||current.AbsolutePath!="/vm")return;
+        string host=server;
+        BeginInvoke((Action)(()=>{
+            if(server!=host)return;
+            bool ok=false;
+            try{
+                var ssh=Path.Combine(Environment.SystemDirectory,"OpenSSH","ssh.exe");
+                if(!File.Exists(ssh))throw new Exception("Включите компонент Windows «Клиент OpenSSH».");
+                if(MessageBox.Show(this,"Открыть SSH для "+parts[5]+" через "+host+"?","HyperPanel",MessageBoxButtons.YesNo)==DialogResult.Yes){
+                    var args="-o \"ProxyCommand=HyperPanelProxy.exe "+host+" "+parts[4]+"\" -o HostKeyAlias=hyperpanel-"+parts[4]+" "+parts[5]+"@"+host;
+                    Process.Start(new ProcessStartInfo(ssh,args){WorkingDirectory=root,UseShellExecute=true});
+                    ok=true;
+                }
+            }catch(Exception err){MessageBox.Show(err.Message,"SSH");}
+            view.CoreWebView2.ExecuteScriptAsync("window.dispatchEvent(new CustomEvent('hp-terminal',{detail:"+(ok?"true":"false")+"}))");
+        }));
+    }
+    [STAThread] static int Main(string[] args){
+        if(args.Contains("--check"))return Host("server.example.ts.net")&&!Host("bad.ts.net")&&!Host("server.example.ts.net.evil")&&Target(Guid.NewGuid().ToString(),"ubuntu")&&!Target(Guid.NewGuid().ToString(),"-o")?0:1;
+        Application.EnableVisualStyles();
+        bool test=args.Contains("--smoke");
+        if(test)Environment.ExitCode=4;
+        Application.Run(new Client(test));
+        return Environment.ExitCode;
+    }
+}

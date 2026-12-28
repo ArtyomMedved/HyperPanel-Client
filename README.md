@@ -1,35 +1,47 @@
-![HyperPanel Client · macOS](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/apple.png)
+![HyperPanel Client](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/client-hero.png)
 
-<p align="center"><a href="https://artyommedved.github.io/HyperPanel/"><b>Документация</b></a>　·　<a href="https://artyommedved.github.io/HyperPanel/#trust">Проверить файл</a>　·　<a href="https://artyommedved.github.io/HyperPanel/#faq">Помощь</a>　·　<a href="https://artyommedved.github.io/HyperPanel/#activity">История звёзд ↗</a></p>
+<p align="center"><a href="https://github.com/ArtyomMedved/HyperPanel">Все компоненты</a>　 /　 <a href="https://artyommedved.github.io/HyperPanel/">Инструкция</a>　 /　 <a href="https://artyommedved.github.io/HyperPanel/#trust">Проверить файл</a>　 /　 <a href="https://github.com/ArtyomMedved/HyperPanel-Client/releases">Релизы</a></p>
 
-<p align="center"><a href="https://github.com/ArtyomMedved/HyperPanel-Client/commits/main"><img alt="Последний коммит" src="https://img.shields.io/github/last-commit/ArtyomMedved/HyperPanel-Client?style=flat-square&color=75e5ce&label=commit"></a> <a href="https://github.com/ArtyomMedved/HyperPanel-Client/stargazers"><img alt="Звёзды GitHub" src="https://img.shields.io/github/stars/ArtyomMedved/HyperPanel-Client?style=flat-square&color=ffd08b&label=stars"></a> <a href="https://github.com/ArtyomMedved/HyperPanel-Client/issues"><img alt="Открытые вопросы" src="https://img.shields.io/github/issues/ArtyomMedved/HyperPanel-Client?style=flat-square&color=8ab8fc&label=issues"></a></p>
+## Выберите компьютер для подключения
 
-[← HyperPanel](https://github.com/ArtyomMedved/HyperPanel)　 /　 [Сервер для Windows →](https://github.com/ArtyomMedved/HyperPanel-Server)
+Открывайте рабочий стол, запускайте виртуальные машины и проверяйте нагрузку удалённого ПК. Для работы нужен [HyperPanel Server на Windows](https://github.com/ArtyomMedved/HyperPanel-Server) и один аккаунт Tailscale на обоих устройствах.
 
-Управляйте компьютером с Hyper-V с Mac. В одном окне доступны состояние хоста, виртуальные машины, консоль и подключение по SSH.
+<a href="https://github.com/ArtyomMedved/HyperPanel-Client/releases/download/v0.3.0-beta.2/HyperPanel-Client-0.3.0-beta.2-Windows-x64.zip"><img width="49%" src="https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/pc-zip.png" alt="Клиент Windows"></a> <a href="https://github.com/ArtyomMedved/HyperPanel-Client/releases/download/v0.3.0-beta.1/HyperPanel-Client-0.3.0-beta.1-macOS-arm64.zip"><img width="49%" src="https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/apple-zip.png" alt="Клиент macOS"></a>
 
-<a href="https://github.com/ArtyomMedved/HyperPanel-Client/releases/download/v0.3.0-beta.1/HyperPanel-Client-0.3.0-beta.1-macOS-arm64.zip"><img width="55%" src="https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/download-mac.png" alt="Скачать клиент macOS"></a>
+| Платформа | Скачать | Проверить |
+| --- | --- | --- |
+| Windows 11 x64 | [β 2 · ZIP · без установки](https://github.com/ArtyomMedved/HyperPanel-Client/releases/download/v0.3.0-beta.2/HyperPanel-Client-0.3.0-beta.2-Windows-x64.zip) | [SHA-256](https://github.com/ArtyomMedved/HyperPanel-Client/releases/download/v0.3.0-beta.2/HyperPanel-Client-0.3.0-beta.2-Windows-x64.zip.sha256) |
+| macOS · Apple Silicon | [β 1 · ZIP · приложение](https://github.com/ArtyomMedved/HyperPanel-Client/releases/download/v0.3.0-beta.1/HyperPanel-Client-0.3.0-beta.1-macOS-arm64.zip) | [SHA-256](https://github.com/ArtyomMedved/HyperPanel-Client/releases/download/v0.3.0-beta.1/HyperPanel-Client-0.3.0-beta.1-macOS-arm64.zip.sha256) |
 
-**0.3.0-beta.1**　[SHA-256](https://github.com/ArtyomMedved/HyperPanel-Client/releases/download/v0.3.0-beta.1/HyperPanel-Client-0.3.0-beta.1-macOS-arm64.zip.sha256) · [Релизы](https://github.com/ArtyomMedved/HyperPanel-Client/releases) · [Код приложения](src/)
+## От адреса сервера до консоли
 
-> Для Mac с чипом Apple. Локальная подпись без нотариализации Apple. [Проверьте архив до установки](https://artyommedved.github.io/HyperPanel/#trust).
+![Интерфейс HyperPanel на демонстрационных данных](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/tour.gif)
 
-## Первый запуск
+**Windows**　Распакуйте ZIP целиком и запустите **HyperPanel.exe** из папки HyperPanel. Сохраните рядом все DLL, папку ui и помощник SSH. Нужны .NET Framework 4.8 и [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Для запуска клиента права администратора не нужны.
 
-1. Настройте [сервер на Windows](https://artyommedved.github.io/HyperPanel/#windows). На Mac войдите в [Tailscale](https://tailscale.com/download/mac) под тем же аккаунтом.
-2. Распакуйте ZIP и перенесите HyperPanel в «Программы».
-3. Введите адрес из мастера Windows, нажмите **Подключиться** и введите пароль панели. Приложение запомнит адрес. Для смены выберите «Разделы → Сменить сервер».
+**macOS**　Распакуйте ZIP и перенесите **HyperPanel.app** в «Программы».
 
-![Экран подключения к серверу](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/start.png)
+Войдите в Tailscale под тем же аккаунтом, что и на сервере. Вставьте адрес из мастера, нажмите «Подключиться» и введите пароль панели. Чтобы подключиться к другому ПК, откройте **Разделы → Сменить сервер**.
 
-## Подключение по SSH
+> Windows-сборка без подписи издателя. На Windows проверены запуск и форма адреса. Вход, передача видео и SSH в этой версии пока не проверены на живом сервере. Сборка Mac с локальной подписью без нотариализации Apple. [Сверить файл с релизом](https://artyommedved.github.io/HyperPanel/#trust)
 
-Откройте карточку ВМ и введите имя пользователя гостевой ОС с учётом регистра. Кнопка подключения откроет Terminal. Первый пароль откроет туннель HyperPanel. Затем сверьте отпечаток ключа и войдите в гостевую систему. Для подключения нужны OpenSSH и /usr/bin/ruby.
+## Что можно делать
 
-[Создать первую ВМ](https://artyommedved.github.io/HyperPanel/#vm) · [Сообщить об ошибке](https://github.com/ArtyomMedved/HyperPanel-Client/issues/new)
+| [Обзор хоста](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/host.png) | [Виртуальные машины](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/vms.png) |
+| --- | --- |
+| ![Нагрузка](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/host.png) | ![Список машин](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/vms.png) |
+| Проверяйте процессор, память и диски. | Управляйте питанием и открывайте консоль. |
+
+Для SSH укажите имя пользователя гостевой ОС с учётом регистра. В Windows потребуется компонент «Клиент OpenSSH», на Mac — OpenSSH и системный Ruby. Сначала введите пароль HyperPanel для туннеля. Сверьте отпечаток ключа и войдите в гостевую систему.
+
+[Первая ВМ](https://artyommedved.github.io/HyperPanel/#vm)　·　[Помощь](https://artyommedved.github.io/HyperPanel/#faq)　·　[Сообщить об ошибке](https://github.com/ArtyomMedved/HyperPanel-Client/issues/new)
 
 <details>
 <summary>Сборка клиента из исходников</summary>
+
+**Windows x64.** Для сборки на Mac с Mono и Python 3 выполните `python3 windows/build.py`. Скрипт проверяет SHA-256 WebView2 SDK, собирает приложение и помощник SSH и создаёт ZIP в dist. В Windows аргумент `--smoke` загружает локальную форму с отдельным профилем TestProfile и завершает процесс.
+
+**macOS.**
 
 На Mac с Xcode Command Line Tools, Rust и Tauri CLI 2 выполните
 
@@ -46,3 +58,5 @@ codesign --verify --deep --strict target/release/bundle/macos/HyperPanel.app
 </details>
 
 Бета доступна для скачивания, установки, использования и тестирования. [Сторонние компоненты](THIRD-PARTY.txt)
+
+<p align="center"><a href="https://github.com/ArtyomMedved/HyperPanel-Client/commits/main"><img alt="Последний коммит" src="https://img.shields.io/github/last-commit/ArtyomMedved/HyperPanel-Client?style=flat-square&color=75e5ce&label=commit"></a> <a href="https://github.com/ArtyomMedved/HyperPanel-Client/stargazers"><img alt="Звёзды GitHub" src="https://img.shields.io/github/stars/ArtyomMedved/HyperPanel-Client?style=flat-square&color=ffd08b&label=stars"></a> <a href="https://github.com/ArtyomMedved/HyperPanel-Client/issues"><img alt="Открытые вопросы" src="https://img.shields.io/github/issues/ArtyomMedved/HyperPanel-Client?style=flat-square&color=8ab8fc&label=issues"></a></p>

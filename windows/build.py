@@ -1,0 +1,42 @@
+"""Build the portable Windows x64 client with Mono and a pinned WebView2 SDK."""
+import hashlib,json,os,shutil,subprocess,tempfile,urllib.request,zipfile
+from pathlib import Path
+os.chdir(Path(__file__).resolve().parents[1])
+version='1.0.4443.33'
+sdk='https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/'+version+'/microsoft.web.webview2.'+version+'.nupkg'
+digest='a570cb0767db31c525040c4f889aa32cedbd71ff92d5fc2e0e98b85f9530d44b'
+dest=Path('dist')
+dest.mkdir(exist_ok=True)
+archive=dest/'HyperPanel-Client-0.3.0-beta.2-Windows-x64.zip'
+with tempfile.TemporaryDirectory() as tmp:
+    root=Path(tmp)/'HyperPanel'
+    root.mkdir()
+    pkg=Path(tmp)/'sdk.zip'
+    if os.getenv('WEBVIEW2_SDK'):shutil.copyfile(os.environ['WEBVIEW2_SDK'],pkg)
+    else:urllib.request.urlretrieve(sdk,pkg)
+    if hashlib.sha256(pkg.read_bytes()).hexdigest()!=digest:raise ValueError('WebView2 SDK hash mismatch')
+    libs=['Microsoft.Web.WebView2.'+s+'.dll' for s in ('Core','WinForms')]
+    with zipfile.ZipFile(pkg) as z:
+        for name in libs:(root/name).write_bytes(z.read('lib/net462/'+name))
+        (root/'WebView2Loader.dll').write_bytes(z.read('build/native/x64/WebView2Loader.dll'))
+        (root/'LICENSE-WebView2.txt').write_bytes(z.read('LICENSE.txt'))
+    (root/'ui').mkdir()
+    for name in ('index.html','screen.css','launcher.js'):shutil.copyfile('ui/'+name,root/'ui'/name)
+    js=Path(tmp)/'desktop.js'
+    js.write_text("""if (window.top===window && location.protocol==='https:' && location.hostname.endsWith('.ts.net')) {
+    const terminalNonce='HP_NONCE_VALUE', loginCSS=%s, panelCSS=%s;
+    %s
+    }"""%(json.dumps(Path('ui/screen.css').read_text()),json.dumps(Path('src/desktop.css').read_text()),Path('src/desktop.js').read_text()
+        .replace('card.append(form,status,manual)','card.append(form,status)')
+        .replace('В Терминале введи пароль HyperPanel','В окне HyperPanel введи пароль панели')
+        .replace('Не удалось открыть Терминал. Используй команду ниже.','SSH не запущен. Проверьте клиент OpenSSH в Windows.')))
+    flags=['mcs','-sdk:4.8','-platform:x64','-optimize+','-r:System.Drawing','-r:System.Windows.Forms','-win32icon:icons/icon.ico']
+    subprocess.run(flags+['-target:exe','-out:'+str(root/'HyperPanelProxy.exe'),'windows/Proxy.cs'],check=True)
+    subprocess.run(flags+['-r:'+str(root/name) for name in libs]+['-target:winexe','-out:'+str(root/'HyperPanel.exe'),'-resource:'+str(js)+',desktop.js','windows/Client.cs'],check=True)
+    subprocess.run(['mono',root/'HyperPanel.exe','--check'],check=True)
+    with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
+        for file in sorted(root.rglob('*')):
+            if file.is_file():z.write(file,file.relative_to(tmp))
+checksum=hashlib.sha256(archive.read_bytes()).hexdigest()
+Path(str(archive)+'.sha256').write_text(checksum+'  '+archive.name+'\n')
+print(archive,checksum)
