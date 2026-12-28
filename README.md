@@ -1,39 +1,37 @@
-![HyperPanel client](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/client.png)
+![HyperPanel Client · macOS](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/apple.png)
 
-[← Все компоненты](https://github.com/ArtyomMedved/HyperPanel#readme)　 /　 [HyperPanel Server для Windows](https://github.com/ArtyomMedved/HyperPanel-Server#readme)
+<p align="center"><a href="https://artyommedved.github.io/HyperPanel/"><b>Документация</b></a>　·　<a href="https://artyommedved.github.io/HyperPanel/#trust">Проверить файл</a>　·　<a href="https://artyommedved.github.io/HyperPanel/#faq">Помощь</a>　·　<a href="https://artyommedved.github.io/HyperPanel/#activity">История звёзд ↗</a></p>
 
-Откройте панель на Mac, чтобы управлять ВМ, проверять нагрузку и подключаться по SSH. Если сервер ещё не настроен, начните с Windows.
+<p align="center"><a href="https://github.com/ArtyomMedved/HyperPanel-Client/commits/main"><img alt="Последний коммит" src="https://img.shields.io/github/last-commit/ArtyomMedved/HyperPanel-Client?style=flat-square&color=75e5ce&label=commit"></a> <a href="https://github.com/ArtyomMedved/HyperPanel-Client/stargazers"><img alt="Звёзды GitHub" src="https://img.shields.io/github/stars/ArtyomMedved/HyperPanel-Client?style=flat-square&color=ffd08b&label=stars"></a> <a href="https://github.com/ArtyomMedved/HyperPanel-Client/issues"><img alt="Открытые вопросы" src="https://img.shields.io/github/issues/ArtyomMedved/HyperPanel-Client?style=flat-square&color=8ab8fc&label=issues"></a></p>
 
-<a href="https://github.com/ArtyomMedved/HyperPanel-Client/releases/download/v0.3.0-beta.1/HyperPanel-Client-0.3.0-beta.1-macOS-arm64.zip"><img width="52%" src="https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/mac.png" alt="Скачать HyperPanel Client для Mac"></a>
+[← HyperPanel](https://github.com/ArtyomMedved/HyperPanel)　 /　 [Сервер для Windows →](https://github.com/ArtyomMedved/HyperPanel-Server)
 
-[Контрольная сумма SHA-256](https://github.com/ArtyomMedved/HyperPanel-Client/releases/download/v0.3.0-beta.1/HyperPanel-Client-0.3.0-beta.1-macOS-arm64.zip.sha256)　·　[Все версии](https://github.com/ArtyomMedved/HyperPanel-Client/releases)
+Управляйте компьютером с Hyper-V с Mac. В одном окне доступны состояние хоста, виртуальные машины, консоль и подключение по SSH.
 
-> **0.3.0-beta.1** · Только для Mac с чипом Apple. У сборки локальная подпись без нотариализации Apple.
+<a href="https://github.com/ArtyomMedved/HyperPanel-Client/releases/download/v0.3.0-beta.1/HyperPanel-Client-0.3.0-beta.1-macOS-arm64.zip"><img width="55%" src="https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/download-mac.png" alt="Скачать клиент macOS"></a>
 
-**Подключение с Mac**
+**0.3.0-beta.1**　[SHA-256](https://github.com/ArtyomMedved/HyperPanel-Client/releases/download/v0.3.0-beta.1/HyperPanel-Client-0.3.0-beta.1-macOS-arm64.zip.sha256) · [Релизы](https://github.com/ArtyomMedved/HyperPanel-Client/releases) · [Код приложения](src/)
 
-![Подключение с Mac](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/start.png)
+> Для Mac с чипом Apple. Локальная подпись без нотариализации Apple. [Проверьте архив до установки](https://artyommedved.github.io/HyperPanel/#trust).
 
 ## Первый запуск
-1. Настрой сервер и войди в Tailscale на Mac под той же учётной записью владельца.
-2. Скачай ZIP для Apple Silicon и файл SHA256 из [Releases](https://github.com/ArtyomMedved/HyperPanel-Client/releases). В папке загрузки выполни `shasum -a 256 -c HyperPanel-Client-0.3.0-beta.1-macOS-arm64.zip.sha256`. При несовпадении прекрати установку.
-3. Распакуй ZIP и перенеси HyperPanel.app в «Программы». Подпись локальная, нотариализации Apple нет. macOS может заблокировать запуск. Для доверенной копии после проверки используй разрешение для конкретного приложения в настройках конфиденциальности и безопасности.
-4. Введи полное DNS-имя своего сервера вида `node.example.ts.net` и пароль панели. Адрес запоминается локально. Выбрать другой хост можно через «Разделы → Сменить сервер».
 
-Для SSH укажи точное имя пользователя гостевой ОС с учётом регистра. Кнопка подключения открывает Terminal. Нужны /usr/bin/ruby и OpenSSH. Сначала введи пароль панели для туннеля, затем пройди авторизацию в гостевой ОС. Сверь отпечаток сервера при первом подключении.
+1. Настройте [сервер на Windows](https://artyommedved.github.io/HyperPanel/#windows). На Mac войдите в [Tailscale](https://tailscale.com/download/mac) под тем же аккаунтом.
+2. Распакуйте ZIP и перенесите HyperPanel в «Программы».
+3. Введите адрес из мастера Windows, нажмите **Подключиться** и введите пароль панели. Приложение запомнит адрес. Для смены выберите «Разделы → Сменить сервер».
 
+![Экран подключения к серверу](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/start.png)
 
-## Обзор за 10 секунд
+## Подключение по SSH
 
-![Демонстрация HyperPanel](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/tour.gif)
+Откройте карточку ВМ и введите имя пользователя гостевой ОС с учётом регистра. Кнопка подключения откроет Terminal. Первый пароль откроет туннель HyperPanel. Затем сверьте отпечаток ключа и войдите в гостевую систему. Для подключения нужны OpenSSH и /usr/bin/ruby.
 
-[Скачать видео · MP4](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/tour.mp4)　·　Запись интерфейса с демонстрационными данными.
+[Создать первую ВМ](https://artyommedved.github.io/HyperPanel/#vm) · [Сообщить об ошибке](https://github.com/ArtyomMedved/HyperPanel-Client/issues/new)
 
 <details>
-<summary>Для разработчиков · сборка, тесты и выпуск версий</summary>
+<summary>Сборка клиента из исходников</summary>
 
-
-На Mac с Xcode Command Line Tools, Rust и Tauri CLI 2 выполни
+На Mac с Xcode Command Line Tools, Rust и Tauri CLI 2 выполните
 
 ```sh
 cargo test --locked
@@ -45,10 +43,6 @@ codesign --verify --deep --strict target/release/bundle/macos/HyperPanel.app
 
 Сборка появится в target/release/bundle/macos. Основной интерфейс загружается с выбранного сервера. За стартовый экран отвечает ui, за интеграцию macOS — src.
 
-## Версии
-Ветка develop предназначена для изменений, main — для выпусков. Для новой версии обнови номер и инструкции, прогони тесты, перенеси изменения в main и поставь тег вида v0.3.0-beta.1. Публикуй ZIP с контрольной суммой SHA-256 как GitHub Pre-release. Сообщения об ошибках принимаются через Issues без паролей, адресов и личных данных.
-
-
 </details>
 
-Бета доступна для скачивания, установки, использования и тестирования. Условия сторонних компонентов перечислены в THIRD-PARTY.txt.
+Бета доступна для скачивания, установки, использования и тестирования. [Сторонние компоненты](THIRD-PARTY.txt)
