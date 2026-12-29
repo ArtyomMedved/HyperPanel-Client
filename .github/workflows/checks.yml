@@ -1,9 +1,13 @@
 name: HyperPanel Client checks
 on:
   push:
-    branches: [main, develop, 'codex/**']
+    branches: [main, develop]
   pull_request:
   workflow_dispatch:
+# A new revision supersedes only checks for the same pull request.
+concurrency:
+  group: client-checks-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
