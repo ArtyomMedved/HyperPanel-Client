@@ -1,0 +1,40 @@
+name: HyperPanel Client checks
+on:
+  push:
+    branches: [main, develop, 'codex/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cargo test --locked
+      - run: cargo build --locked --release
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile desktop and SSH helper
+        shell: pwsh
+        run: |
+          $sdk = "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4443.33/microsoft.web.webview2.1.0.4443.33.nupkg"
+          Invoke-WebRequest $sdk -OutFile sdk.zip
+          if ((Get-FileHash sdk.zip).Hash -ne 'a570cb0767db31c525040c4f889aa32cedbd71ff92d5fc2e0e98b85f9530d44b') { throw 'SDK checksum mismatch' }
+          Expand-Archive sdk.zip sdk
+          Copy-Item sdk/lib/net462/*.dll .
+          $compiler = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $compiler /nologo /platform:x64 /out:HyperPanelProxy.exe windows\Proxy.cs
+          if ($LASTEXITCODE) { throw 'Proxy failed' }
+          & $compiler /nologo /platform:x64 /target:winexe /r:Microsoft.Web.WebView2.Core.dll /r:Microsoft.Web.WebView2.WinForms.dll /out:HyperPanel.exe windows\Client.cs
+          if ($LASTEXITCODE) { throw 'Client failed' }
+          $check = Start-Process .\HyperPanel.exe -ArgumentList '--check' -PassThru -Wait
+          if ($check.ExitCode) { throw 'Client check failed' }
