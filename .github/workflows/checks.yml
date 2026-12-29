@@ -1,9 +1,13 @@
 name: HyperPanel Client checks
 on:
   push:
-    branches: [main, develop, 'codex/**']
+    branches: [main, develop]
   pull_request:
   workflow_dispatch:
+# A new revision supersedes only checks for the same pull request.
+concurrency:
+  group: client-checks-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -23,18 +27,21 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Compile desktop and SSH helper
+      - name: Build portable Windows client
+        run: python windows/build.py
+      - name: Open local form from extracted ZIP
         shell: pwsh
         run: |
-          $sdk = "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4443.33/microsoft.web.webview2.1.0.4443.33.nupkg"
-          Invoke-WebRequest $sdk -OutFile sdk.zip
-          if ((Get-FileHash sdk.zip).Hash -ne 'a570cb0767db31c525040c4f889aa32cedbd71ff92d5fc2e0e98b85f9530d44b') { throw 'SDK checksum mismatch' }
-          Expand-Archive sdk.zip sdk
-          Copy-Item sdk/lib/net462/*.dll .
-          $compiler = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-          & $compiler /nologo /platform:x64 /out:HyperPanelProxy.exe windows\Proxy.cs
-          if ($LASTEXITCODE) { throw 'Proxy failed' }
-          & $compiler /nologo /platform:x64 /target:winexe /r:Microsoft.Web.WebView2.Core.dll /r:Microsoft.Web.WebView2.WinForms.dll /out:HyperPanel.exe windows\Client.cs
-          if ($LASTEXITCODE) { throw 'Client failed' }
-          $check = Start-Process .\HyperPanel.exe -ArgumentList '--check' -PassThru -Wait
-          if ($check.ExitCode) { throw 'Client check failed' }
+          $archives = @(Get-ChildItem dist -Filter 'HyperPanel-Client-*-Windows-x64.zip')
+          if ($archives.Count -ne 1) { throw 'Expected one Windows archive' }
+          $folder = Join-Path $env:RUNNER_TEMP ("HyperPanel smoke " + [guid]::NewGuid())
+          Expand-Archive -LiteralPath $archives[0].FullName -DestinationPath $folder
+          $app = Join-Path $folder 'HyperPanel'
+          if (!(Test-Path "$app/HyperPanelProxy.exe" -PathType Leaf)) { throw 'Missing SSH helper' }
+          $process = Start-Process "$app/HyperPanel.exe" -ArgumentList '--smoke' -PassThru
+          if (!$process.WaitForExit(60000)) {
+            $process.Kill()
+            throw 'WebView2 launch timed out'
+          }
+          if ($process.ExitCode -ne 0) { throw "Local form check failed ($($process.ExitCode))" }
+          if (!(Test-Path "$app/TestProfile" -PathType Container)) { throw 'Missing test profile' }
