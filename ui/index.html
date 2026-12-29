@@ -14,8 +14,8 @@
 <p id="connection" role="status">Введи адрес, который показал установщик HyperPanel Server.</p>
 <form>
 <label for="server">Адрес Tailscale</label>
-<input id="server" required autofocus maxlength="262" placeholder="server.example.ts.net" autocomplete="off" spellcheck="false">
+<input id="server" aria-describedby="connection" autocapitalize="none" required autofocus maxlength="262" placeholder="server.example.ts.net" autocomplete="off" spellcheck="false">
 <button id="retry" type="submit">Подключиться</button>
 </form>
-<p class="foot">Beta · HTTPS через Tailscale</p>
+<p class="foot" data-state="idle">Beta · HTTPS через Tailscale</p>
 </main></body></html>
