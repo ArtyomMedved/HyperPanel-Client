@@ -78,6 +78,11 @@ class Client : Form {
         Guid parsed;
         return Guid.TryParseExact(id,"D",out parsed)&&parsed.ToString()==id&&Regex.IsMatch(login,@"\A[A-Za-z_][A-Za-z0-9_.-]{0,47}\z");
     }
+    static string MissingComponent(bool ssh,bool proxy){
+        if(!ssh)return "missing-ssh";
+        if(!proxy)return "missing-proxy";
+        return null;
+    }
     void Navigate(object s,CoreWebView2NavigationStartingEventArgs a){
         if(a.Uri==Home&&server==null)return;
         a.Cancel=true;
@@ -93,21 +98,26 @@ class Client : Form {
         string host=server;
         BeginInvoke((Action)(()=>{
             if(server!=host)return;
-            bool ok=false;
+            string result="cancelled";
             try{
                 var ssh=Path.Combine(Environment.SystemDirectory,"OpenSSH","ssh.exe");
-                if(!File.Exists(ssh))throw new Exception("Включите компонент Windows «Клиент OpenSSH».");
-                if(MessageBox.Show(this,"Открыть SSH для "+parts[5]+" через "+host+"?","HyperPanel",MessageBoxButtons.YesNo)==DialogResult.Yes){
+                string missing=MissingComponent(File.Exists(ssh),File.Exists(Path.Combine(root,"HyperPanelProxy.exe")));
+                if(missing!=null)result=missing;
+                else if(MessageBox.Show(this,"Открыть SSH для "+parts[5]+" через "+host+"?","HyperPanel",MessageBoxButtons.YesNo)==DialogResult.Yes){
                     var args="-o \"ProxyCommand=HyperPanelProxy.exe "+host+" "+parts[4]+"\" -o HostKeyAlias=hyperpanel-"+parts[4]+" "+parts[5]+"@"+host;
-                    Process.Start(new ProcessStartInfo(ssh,args){WorkingDirectory=root,UseShellExecute=true});
-                    ok=true;
+                    using(var process=Process.Start(new ProcessStartInfo(ssh,args){WorkingDirectory=root,UseShellExecute=true})){
+                        result=process==null?"failed":"started";
+                    }
                 }
-            }catch(Exception err){MessageBox.Show(err.Message,"SSH");}
-            view.CoreWebView2.ExecuteScriptAsync("window.dispatchEvent(new CustomEvent('hp-terminal',{detail:"+(ok?"true":"false")+"}))");
+            }catch(Exception err){result="failed";MessageBox.Show(err.Message,"SSH");}
+            if(!view.IsDisposed && view.CoreWebView2!=null && server==host)
+                view.CoreWebView2.ExecuteScriptAsync("window.dispatchEvent(new CustomEvent('hp-terminal',{detail:'"+result+"'}))");
         }));
     }
     [STAThread] static int Main(string[] args){
-        if(args.Contains("--check"))return Host("server.example.ts.net")&&!Host("bad.ts.net")&&!Host("server.example.ts.net.evil")&&Target(Guid.NewGuid().ToString(),"ubuntu")&&!Target(Guid.NewGuid().ToString(),"-o")?0:1;
+        if(args.Contains("--check"))return MissingComponent(true,true)==null &&
+            MissingComponent(false,true)=="missing-ssh" && MissingComponent(true,false)=="missing-proxy" &&
+            MissingComponent(false,false)=="missing-ssh" && Host("server.example.ts.net")&&!Host("bad.ts.net")&&!Host("server.example.ts.net.evil")&&Target(Guid.NewGuid().ToString(),"ubuntu")&&!Target(Guid.NewGuid().ToString(),"-o")?0:1;
         Application.EnableVisualStyles();
         bool test=args.Contains("--smoke");
         if(test)Environment.ExitCode=4;

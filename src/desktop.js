@@ -105,10 +105,19 @@ if (typeof terminalNonce === 'string' && terminalNonce && location.pathname === 
         input.dispatchEvent(new Event('input'))
         input.addEventListener('input',()=>{ status.textContent = hint })
         let timer
-        const done = ok => {
+        const done = result => {
           clearTimeout(timer)
           open.disabled = false
-          status.textContent = ok ? hint : 'Не удалось открыть Терминал. Используй команду ниже.'
+          switch (result) {
+            case true:
+            case 'started': status.textContent = hint; break
+            case 'pending': status.textContent = 'Проверь окно подтверждения запуска SSH в HyperPanel.'; break
+            case 'cancelled': status.textContent = 'Запуск SSH отменён.'; break
+            case 'missing-ssh': status.textContent = 'В дополнительных компонентах Windows установи «Клиент OpenSSH».'; break
+            case 'missing-proxy': status.textContent = 'Не найден HyperPanelProxy.exe. Распакуй весь ZIP в одну папку и запусти HyperPanel.exe из неё.'; break
+            case 'failed': status.textContent = 'Windows не удалось запустить SSH. Проверь установку OpenSSH.'; break
+            default: status.textContent = 'Не удалось открыть Терминал. Используй команду ниже.'
+          }
         }
         window.addEventListener('hp-terminal',event=>done(event.detail))
         form.addEventListener('submit',event=>{
@@ -123,7 +132,7 @@ if (typeof terminalNonce === 'string' && terminalNonce && location.pathname === 
           try { localStorage.setItem(key,login) } catch {}
           open.disabled = true
           status.textContent = 'Открываем Терминал…'
-          timer = setTimeout(()=>done(false),6000)
+          timer = setTimeout(()=>done(manual.isConnected ? false : 'pending'),6000)
           location.assign('/_mac/ssh/'+terminalNonce+'/'+vm+'/'+login)
         })
       }
