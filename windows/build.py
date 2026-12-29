@@ -35,9 +35,9 @@ with tempfile.TemporaryDirectory() as tmp:
         flags=[str(compiler),'-nologo','-codepage:65001']
     else:
         flags=['mcs','-sdk:4.8']
-    flags+=['-platform:x64','-optimize+','-r:System.Drawing.dll','-r:System.Windows.Forms.dll','-win32icon:icons/icon.ico']
-    subprocess.run(flags+['-target:exe','-out:'+str(root/'HyperPanelProxy.exe'),'windows/Proxy.cs'],check=True)
-    subprocess.run(flags+['-r:'+str(root/name) for name in libs]+['-target:winexe','-out:'+str(root/'HyperPanel.exe'),'-resource:'+str(js)+',desktop.js','windows/Client.cs'],check=True)
+    flags+=['-platform:x64','-optimize+','-r:System.Drawing.dll','-r:System.Windows.Forms.dll','-win32icon:'+str(Path('icons/icon.ico'))]
+    subprocess.run(flags+['-target:exe','-out:'+str(root/'HyperPanelProxy.exe'),Path('windows/Proxy.cs')],check=True)
+    subprocess.run(flags+['-r:'+str(root/name) for name in libs]+['-target:winexe','-out:'+str(root/'HyperPanel.exe'),'-resource:'+str(js)+',desktop.js',Path('windows/Client.cs')],check=True)
     runtime=[] if os.name=='nt' else ['mono']
     subprocess.run(runtime+[root/'HyperPanel.exe','--check'],check=True,timeout=30)
     with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
