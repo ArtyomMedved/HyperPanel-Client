@@ -1,4 +1,4 @@
-"""Build the portable Windows x64 client with Mono and a pinned WebView2 SDK."""
+"""Build the portable Windows x64 client with .NET Framework or Mono and a pinned WebView2 SDK."""
 import hashlib,json,os,shutil,subprocess,tempfile,urllib.request,zipfile
 from pathlib import Path
 os.chdir(Path(__file__).resolve().parents[1])
@@ -26,14 +26,20 @@ with tempfile.TemporaryDirectory() as tmp:
     js.write_text("""if (window.top===window && location.protocol==='https:' && location.hostname.endsWith('.ts.net')) {
     const terminalNonce='HP_NONCE_VALUE', loginCSS=%s, panelCSS=%s;
     %s
-    }"""%(json.dumps(Path('ui/screen.css').read_text()),json.dumps(Path('src/desktop.css').read_text()),Path('src/desktop.js').read_text()
+    }"""%(json.dumps(Path('ui/screen.css').read_text(encoding='utf-8')),json.dumps(Path('src/desktop.css').read_text(encoding='utf-8')),Path('src/desktop.js').read_text(encoding='utf-8')
         .replace('card.append(form,status,manual)','card.append(form,status)')
         .replace('В Терминале введи пароль HyperPanel','В окне HyperPanel введи пароль панели')
-        .replace('Не удалось открыть Терминал. Используй команду ниже.','SSH не запущен. Проверьте клиент OpenSSH в Windows.')))
-    flags=['mcs','-sdk:4.8','-platform:x64','-optimize+','-r:System.Drawing','-r:System.Windows.Forms','-win32icon:icons/icon.ico']
+        .replace('Не удалось открыть Терминал. Используй команду ниже.','SSH не запущен. Проверьте клиент OpenSSH в Windows.')), encoding='utf-8')
+    if os.name=='nt':
+        compiler=Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+        flags=[str(compiler),'-nologo','-codepage:65001']
+    else:
+        flags=['mcs','-sdk:4.8']
+    flags+=['-platform:x64','-optimize+','-r:System.Drawing.dll','-r:System.Windows.Forms.dll','-win32icon:icons/icon.ico']
     subprocess.run(flags+['-target:exe','-out:'+str(root/'HyperPanelProxy.exe'),'windows/Proxy.cs'],check=True)
     subprocess.run(flags+['-r:'+str(root/name) for name in libs]+['-target:winexe','-out:'+str(root/'HyperPanel.exe'),'-resource:'+str(js)+',desktop.js','windows/Client.cs'],check=True)
-    subprocess.run(['mono',root/'HyperPanel.exe','--check'],check=True)
+    runtime=[] if os.name=='nt' else ['mono']
+    subprocess.run(runtime+[root/'HyperPanel.exe','--check'],check=True,timeout=30)
     with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
         for file in sorted(root.rglob('*')):
             if file.is_file():z.write(file,file.relative_to(tmp))

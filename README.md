@@ -39,7 +39,7 @@
 <details>
 <summary>Сборка клиента из исходников</summary>
 
-**Windows x64.** Для сборки на Mac с Mono и Python 3 выполните `python3 windows/build.py`. Скрипт проверяет SHA-256 WebView2 SDK, собирает приложение и помощник SSH и создаёт ZIP в dist. В Windows аргумент `--smoke` загружает локальную форму с отдельным профилем TestProfile и завершает процесс.
+**Windows x64.** На Mac с Mono выполните `python3 windows/build.py`, на Windows с .NET Framework 4.8 и Python 3 выполните `py -3 windows/build.py`. Скрипт проверяет SHA-256 WebView2 SDK, собирает приложение и помощник SSH и создаёт ZIP в dist. В Windows аргумент `--smoke` загружает локальную форму с отдельным профилем TestProfile и завершает процесс.
 
 **macOS.**
 
