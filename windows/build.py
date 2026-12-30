@@ -38,8 +38,9 @@ with tempfile.TemporaryDirectory() as tmp:
         flags=['mcs','-sdk:4.8']
     flags+=['-platform:x64','-optimize+','-r:System.Drawing.dll','-r:System.Windows.Forms.dll','-win32icon:'+str(Path('icons/icon.ico'))]
     subprocess.run(flags+['-target:exe','-out:'+str(root/'HyperPanelProxy.exe'),Path('windows/Proxy.cs')],check=True)
-    client=flags+['-r:'+str(root/name) for name in libs]+['-resource:'+str(js)+',desktop.js',Path('windows/Client.cs'),Path('windows/WindowTitle.cs')]
-    subprocess.run(client+['-target:winexe','-out:'+str(root/'HyperPanel.exe')],check=True)
+    client=flags+['-r:'+str(root/name) for name in libs]+['-resource:'+str(js)+',desktop.js']
+    sources=[Path('windows/Client.cs'),Path('windows/WindowTitle.cs')]
+    subprocess.run(client+['-target:winexe','-out:'+str(root/'HyperPanel.exe')]+sources,check=True)
     runtime=[] if os.name=='nt' else ['mono']
     tests=Path(tmp)/'WindowTitleTests.exe'
     subprocess.run(flags+['-out:'+str(tests),Path('windows/WindowTitle.cs'),Path('windows/WindowTitleTests.cs')],check=True)
@@ -53,7 +54,7 @@ with tempfile.TemporaryDirectory() as tmp:
         wpf=compiler.parent/'WPF'
         smoke=root/'WindowSmoke.exe'
         refs=['-r:'+str(wpf/(name+'.dll')) for name in ('UIAutomationClient','UIAutomationTypes','WindowsBase')]
-        subprocess.run(client+refs+['-target:exe','-main:WindowSmoke','-out:'+str(smoke),Path('windows/WindowSmoke.cs')],check=True)
+        subprocess.run(client+refs+['-target:exe','-main:WindowSmoke','-out:'+str(smoke)]+sources+[Path('windows/WindowSmoke.cs')],check=True)
         subprocess.run([smoke],check=True,timeout=60)
 checksum=hashlib.sha256(archive.read_bytes()).hexdigest()
 Path(str(archive)+'.sha256').write_text(checksum+'  '+archive.name+'\n')
