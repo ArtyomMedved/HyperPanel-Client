@@ -45,3 +45,5 @@ jobs:
           }
           if ($process.ExitCode -ne 0) { throw "Local form check failed ($($process.ExitCode))" }
           if (!(Test-Path "$app/TestProfile" -PathType Container)) { throw 'Missing test profile' }
+          python tests/login-refresh.py "$app"
+          if ($LASTEXITCODE) { throw 'Login refresh regression failed' }
