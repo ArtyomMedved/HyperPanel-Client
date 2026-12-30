@@ -22,11 +22,14 @@ jobs:
       - run: cargo test --locked
       - run: cargo build --locked --release
   windows:
+    env:
+      CLIENT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ env.CLIENT_SHA }}
           persist-credentials: false
       - name: Build portable Windows client and check its window name in WebView2
         run: python windows/build.py --test-window
@@ -35,10 +38,19 @@ jobs:
         run: |
           $archives = @(Get-ChildItem dist -Filter 'HyperPanel-Client-*-Windows-x64.zip')
           if ($archives.Count -ne 1) { throw 'Expected one Windows archive' }
+          $zip = $archives[0]
+          $hash = (Get-FileHash -LiteralPath $zip.FullName -Algorithm SHA256).Hash
+          if ((Get-Content -Raw -LiteralPath "$($zip.FullName).sha256").Trim() -ne "$hash  $($zip.Name)") {
+            throw 'Windows ZIP checksum mismatch'
+          }
           $folder = Join-Path $env:RUNNER_TEMP ("HyperPanel smoke " + [guid]::NewGuid())
           Expand-Archive -LiteralPath $archives[0].FullName -DestinationPath $folder
           $app = Join-Path $folder 'HyperPanel'
           if (!(Test-Path "$app/HyperPanelProxy.exe" -PathType Leaf)) { throw 'Missing SSH helper' }
+          $extra = Get-ChildItem $folder -Recurse -Force -File -Filter '*.exe' | Where-Object {
+            $_.FullName -notin @("$app\HyperPanel.exe", "$app\HyperPanelProxy.exe")
+          }
+          if ($extra) { throw 'Unexpected executable in portable ZIP' }
           $process = Start-Process "$app/HyperPanel.exe" -ArgumentList '--smoke' -PassThru
           if (!$process.WaitForExit(60000)) {
             $process.Kill()
@@ -46,3 +58,13 @@ jobs:
           }
           if ($process.ExitCode -ne 0) { throw "Local form check failed ($($process.ExitCode))" }
           if (!(Test-Path "$app/TestProfile" -PathType Container)) { throw 'Missing test profile' }
+      - name: Save tested portable client and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: HyperPanel-Windows-x64-${{ env.CLIENT_SHA }}
+          path: |
+            dist/HyperPanel-Client-*-Windows-x64.zip
+            dist/HyperPanel-Client-*-Windows-x64.zip.sha256
+          if-no-files-found: error
+          retention-days: 5
+          compression-level: 0
