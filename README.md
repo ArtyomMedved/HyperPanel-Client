@@ -41,6 +41,10 @@
 
 **Windows x64.** На Mac с Mono выполните `python3 windows/build.py`, на Windows с .NET Framework 4.8 и Python 3 выполните `py -3 windows/build.py`. Скрипт проверяет SHA-256 WebView2 SDK, собирает приложение и помощник SSH и создаёт ZIP в dist. В Windows аргумент `--smoke` загружает локальную форму с отдельным профилем TestProfile и завершает процесс.
 
+В Windows-сборке из этой ветки после успешного перехода по HTTPS заголовок окна показывает имя сервера. Перед вводом пароля сверьте его с адресом из мастера установки. При смене сервера или ошибке заголовок возвращается к «HyperPanel».
+
+Для проверки на Windows выполните `py -3 windows/build.py --test-window`. Отдельное тестовое приложение открывает WebView2 с локальными ответами и сверяет заголовок и имя окна в UI Automation при отправке формы кнопкой и Enter, смене сервера и ошибке HTTP. Оно не входит в ZIP. Реальное подключение и сертификат сервера проверяются отдельно.
+
 **macOS.**
 
 На Mac с Xcode Command Line Tools, Rust и Tauri CLI 2 выполните
@@ -60,3 +64,19 @@ codesign --verify --deep --strict target/release/bundle/macos/HyperPanel.app
 Бета доступна для скачивания, установки, использования и тестирования. [Сторонние компоненты](THIRD-PARTY.txt)
 
 <p align="center"><a href="https://github.com/ArtyomMedved/HyperPanel-Client/commits/main"><img alt="Последний коммит" src="https://img.shields.io/github/last-commit/ArtyomMedved/HyperPanel-Client?style=flat-square&color=75e5ce&label=commit"></a> <a href="https://github.com/ArtyomMedved/HyperPanel-Client/stargazers"><img alt="Звёзды GitHub" src="https://img.shields.io/github/stars/ArtyomMedved/HyperPanel-Client?style=flat-square&color=ffd08b&label=stars"></a> <a href="https://github.com/ArtyomMedved/HyperPanel-Client/issues"><img alt="Открытые вопросы" src="https://img.shields.io/github/issues/ArtyomMedved/HyperPanel-Client?style=flat-square&color=8ab8fc&label=issues"></a></p>
+
+### Проверка входа Windows в WebView2
+
+Windows CI после распаковки переносимого ZIP выполняет
+`python tests/windows-flow.py <папка HyperPanel из временной распаковки> <папка HyperPanel-Server>`.
+Используйте одноразовую копию и ревизию Server из `.github/workflows/checks.yml`.
+Тест компилируется рядом с распакованным EXE, открывает его обычную форму
+с отдельным профилем и перехватывает запросы WebView2 локально.
+После получения ресурсов и сборки приложению не нужен доступ в сеть.
+
+Проверяются маскировка пароля, отказ и повторная отправка формы, обзор,
+два обновления CPU, сохранение последнего замера при HTTP 503,
+восстановление связи, список двух ВМ, выход и повторный вход.
+Ответы на POST заданы по порядку, содержимое полей не читается.
+При ошибке или превышении лимита 150 секунд процесс завершается с ошибкой.
+Проверка не охватывает реальную авторизацию, TLS, Tailscale или Hyper-V.
