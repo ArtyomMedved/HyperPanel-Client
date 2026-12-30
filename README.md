@@ -60,3 +60,9 @@ codesign --verify --deep --strict target/release/bundle/macos/HyperPanel.app
 Бета доступна для скачивания, установки, использования и тестирования. [Сторонние компоненты](THIRD-PARTY.txt)
 
 <p align="center"><a href="https://github.com/ArtyomMedved/HyperPanel-Client/commits/main"><img alt="Последний коммит" src="https://img.shields.io/github/last-commit/ArtyomMedved/HyperPanel-Client?style=flat-square&color=75e5ce&label=commit"></a> <a href="https://github.com/ArtyomMedved/HyperPanel-Client/stargazers"><img alt="Звёзды GitHub" src="https://img.shields.io/github/stars/ArtyomMedved/HyperPanel-Client?style=flat-square&color=ffd08b&label=stars"></a> <a href="https://github.com/ArtyomMedved/HyperPanel-Client/issues"><img alt="Открытые вопросы" src="https://img.shields.io/github/issues/ArtyomMedved/HyperPanel-Client?style=flat-square&color=8ab8fc&label=issues"></a></p>
+
+## Обновление формы входа в Windows
+
+В сборке из этой ветки команда **Разделы → Обновить** на форме входа загружает её заново. Пока идёт запрос, предыдущая форма скрыта. При ошибке или отсутствии ответа за 9 секунд проверьте сеть и Tailscale, затем нажмите **Повторить**. Пароль повторно не отправляется. Для другого адреса выберите **Разделы → Сменить сервер**.
+
+Windows CI проверяет обновление и восстановление через WebView2 в распакованном клиенте. Ответы сервера в тесте имитируются, подключение к реальному хосту проверяется отдельно.
