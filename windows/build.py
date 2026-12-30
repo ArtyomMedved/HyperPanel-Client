@@ -57,5 +57,5 @@ with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(client+refs+['-target:exe','-main:WindowSmoke','-out:'+str(smoke)]+sources+[Path('windows/WindowSmoke.cs')],check=True)
         subprocess.run([smoke],check=True,timeout=60)
 checksum=hashlib.sha256(archive.read_bytes()).hexdigest()
-Path(str(archive)+'.sha256').write_text(checksum+'  '+archive.name+'\n')
+Path(str(archive)+'.sha256').write_bytes((checksum+'  '+archive.name+'\n').encode('ascii'))
 print(archive,checksum)
