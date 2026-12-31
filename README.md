@@ -2,20 +2,20 @@
 
 <p align="center"><a href="https://github.com/ArtyomMedved/HyperPanel">Все компоненты</a>　 /　 <a href="https://artyommedved.github.io/HyperPanel/">Инструкция</a>　 /　 <a href="https://artyommedved.github.io/HyperPanel/#trust">Проверить файл</a>　 /　 <a href="https://github.com/ArtyomMedved/HyperPanel-Client/releases">Релизы</a></p>
 
-## Кандидат 0.3.0-beta.3
+## Версия 0.3.0-beta.3
 
-[Изменения](CHANGELOG.md). В артефактах этой сборки ищите `HyperPanel-Client-0.3.0-beta.3-Windows-x64.zip` или `HyperPanel-Client-0.3.0-beta.3-macOS-arm64.zip` и соответствующий файл SHA-256. Сверьте контрольную сумму перед распаковкой. Архив macOS подписан локально и не нотарифицирован. Ниже остаются ссылки на предыдущие опубликованные версии.
+[Изменения](CHANGELOG.md). Перед распаковкой сверьте SHA-256 архива с контрольной суммой для вашей платформы.
 
 ## Выберите компьютер для подключения
 
 Открывайте рабочий стол, запускайте виртуальные машины и проверяйте нагрузку удалённого ПК. Для работы нужен [HyperPanel Server на Windows](https://github.com/ArtyomMedved/HyperPanel-Server) и один аккаунт Tailscale на обоих устройствах.
 
-<a href="https://github.com/ArtyomMedved/HyperPanel-Client/releases/download/v0.3.0-beta.2/HyperPanel-Client-0.3.0-beta.2-Windows-x64.zip"><img width="49%" src="https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/pc-zip.png" alt="Клиент Windows"></a> <a href="https://github.com/ArtyomMedved/HyperPanel-Client/releases/download/v0.3.0-beta.1/HyperPanel-Client-0.3.0-beta.1-macOS-arm64.zip"><img width="49%" src="https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/apple-zip.png" alt="Клиент macOS"></a>
+<a href="https://github.com/ArtyomMedved/HyperPanel-Client/releases/download/v0.3.0-beta.3/HyperPanel-Client-0.3.0-beta.3-Windows-x64.zip"><img width="49%" src="https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/pc-zip.png" alt="Клиент Windows"></a> <a href="https://github.com/ArtyomMedved/HyperPanel-Client/releases/download/v0.3.0-beta.3/HyperPanel-Client-0.3.0-beta.3-macOS-arm64.zip"><img width="49%" src="https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/apple-zip.png" alt="Клиент macOS"></a>
 
 | Платформа | Скачать | Проверить |
 | --- | --- | --- |
-| Windows 11 x64 | [β 2 · ZIP · без установки](https://github.com/ArtyomMedved/HyperPanel-Client/releases/download/v0.3.0-beta.2/HyperPanel-Client-0.3.0-beta.2-Windows-x64.zip) | [SHA-256](https://github.com/ArtyomMedved/HyperPanel-Client/releases/download/v0.3.0-beta.2/HyperPanel-Client-0.3.0-beta.2-Windows-x64.zip.sha256) |
-| macOS · Apple Silicon | [β 1 · ZIP · приложение](https://github.com/ArtyomMedved/HyperPanel-Client/releases/download/v0.3.0-beta.1/HyperPanel-Client-0.3.0-beta.1-macOS-arm64.zip) | [SHA-256](https://github.com/ArtyomMedved/HyperPanel-Client/releases/download/v0.3.0-beta.1/HyperPanel-Client-0.3.0-beta.1-macOS-arm64.zip.sha256) |
+| Windows 11 x64 | [β 3 · ZIP · без установки](https://github.com/ArtyomMedved/HyperPanel-Client/releases/download/v0.3.0-beta.3/HyperPanel-Client-0.3.0-beta.3-Windows-x64.zip) | [SHA-256](https://github.com/ArtyomMedved/HyperPanel-Client/releases/download/v0.3.0-beta.3/HyperPanel-Client-0.3.0-beta.3-Windows-x64.zip.sha256) |
+| macOS · Apple Silicon | [β 3 · ZIP · приложение](https://github.com/ArtyomMedved/HyperPanel-Client/releases/download/v0.3.0-beta.3/HyperPanel-Client-0.3.0-beta.3-macOS-arm64.zip) | [SHA-256](https://github.com/ArtyomMedved/HyperPanel-Client/releases/download/v0.3.0-beta.3/HyperPanel-Client-0.3.0-beta.3-macOS-arm64.zip.sha256) |
 
 ## От адреса сервера до консоли
 
@@ -45,7 +45,7 @@
 
 **Windows x64.** На Mac с Mono выполните `python3 windows/build.py`, на Windows с .NET Framework 4.8 и Python 3 выполните `py -3 windows/build.py`. Скрипт проверяет SHA-256 WebView2 SDK, собирает приложение и помощник SSH и создаёт ZIP в dist. В Windows аргумент `--smoke` загружает локальную форму с отдельным профилем TestProfile и завершает процесс.
 
-В Windows-сборке из этой ветки после успешного перехода по HTTPS заголовок окна показывает имя сервера. Перед вводом пароля сверьте его с адресом из мастера установки. При смене сервера или ошибке заголовок возвращается к «HyperPanel».
+В Windows-сборке beta.3 после успешного перехода по HTTPS заголовок окна показывает имя сервера. Перед вводом пароля сверьте его с адресом из мастера установки. При смене сервера или ошибке заголовок возвращается к «HyperPanel».
 
 Для проверки на Windows выполните `py -3 windows/build.py --test-window`. Отдельное тестовое приложение открывает WebView2 с локальными ответами и сверяет заголовок и имя окна в UI Automation при отправке формы кнопкой и Enter, смене сервера и ошибке HTTP. Оно не входит в ZIP. Реальное подключение и сертификат сервера проверяются отдельно.
 
@@ -86,6 +86,6 @@ Windows CI после распаковки переносимого ZIP выпо
 
 ## Обновление формы входа в Windows
 
-В сборке из этой ветки команда **Разделы → Обновить** на форме входа загружает её заново. Пока идёт запрос, предыдущая форма скрыта. При ошибке или отсутствии ответа за 9 секунд проверьте сеть и Tailscale, затем нажмите **Повторить**. Пароль повторно не отправляется. Для другого адреса выберите **Разделы → Сменить сервер**.
+В сборке beta.3 команда **Разделы → Обновить** на форме входа загружает её заново. Пока идёт запрос, предыдущая форма скрыта. При ошибке или отсутствии ответа за 9 секунд проверьте сеть и Tailscale, затем нажмите **Повторить**. Пароль повторно не отправляется. Для другого адреса выберите **Разделы → Сменить сервер**.
 
 Windows CI проверяет обновление и восстановление через WebView2 в распакованном клиенте. Ответы сервера в тесте имитируются, подключение к реальному хосту проверяется отдельно.
