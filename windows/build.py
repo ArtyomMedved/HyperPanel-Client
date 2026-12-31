@@ -8,7 +8,7 @@ sdk='https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/'+version+'/m
 digest='a570cb0767db31c525040c4f889aa32cedbd71ff92d5fc2e0e98b85f9530d44b'
 dest=Path('dist')
 dest.mkdir(exist_ok=True)
-archive=dest/'HyperPanel-Client-0.3.0-beta.2-Windows-x64.zip'
+archive=dest/'HyperPanel-Client-0.3.0-beta.3-Windows-x64.zip'
 with tempfile.TemporaryDirectory() as tmp:
     root=Path(tmp)/'HyperPanel'
     root.mkdir()

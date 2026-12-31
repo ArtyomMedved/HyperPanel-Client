@@ -34,10 +34,11 @@ partial class Client {
         var browser=view.CoreWebView2;
         ConfigureBrowser(browser);
         browser.AddWebResourceRequestedFilter("https://*.ts.net/*",CoreWebView2WebResourceContext.All);
+        bool unavailable=false;
         browser.WebResourceRequested+=(s,a)=>{
             var uri=new Uri(a.Request.Uri);
             bool image=uri.AbsolutePath=="/desktop/ready.png";
-            bool ok=image || uri.AbsolutePath=="/desktop/login";
+            bool ok=image || (!unavailable && uri.AbsolutePath=="/desktop/login");
             string body=image?"<svg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/>":"<title>Untrusted title</title>";
             string type=image?"image/svg+xml":"text/html";
             a.Response=env.CreateWebResourceResponse(new MemoryStream(Encoding.UTF8.GetBytes(body)),
@@ -47,7 +48,12 @@ partial class Client {
         await WaitForPage(()=>browser.ExecuteScriptAsync(
             "document.querySelector('#server').value='one.example.ts.net'; document.querySelector('#retry').click()"),
             "HyperPanel — one.example.ts.net",200);
+        unavailable=true;
+        await WaitForPage(()=>{RefreshPage();return Task.FromResult(0);},"HyperPanel",503);
+        if(view.Visible || !retryLogin.Visible)throw new Exception("Stale login remained visible");
+        unavailable=false;
         await WaitForPage(()=>{SwitchServer();return Task.FromResult(0);},"HyperPanel",0);
+        if(!view.Visible || loginStatus.Visible)throw new Exception("Server switch retained retry screen");
         await WaitForPage(async ()=>{
             view.Focus();
             await browser.ExecuteScriptAsync("document.querySelector('#server').value='two.example.ts.net'; document.querySelector('#server').focus()");

@@ -76,6 +76,8 @@ jobs:
         env:
           CLIENT_DIR: ${{ steps.portable.outputs.app }}
         run: |
+          python tests/login-refresh.py "$env:CLIENT_DIR"
+          if ($LASTEXITCODE) { throw 'Login refresh regression failed' }
           python tests/windows-flow.py "$env:CLIENT_DIR" panel-assets
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Save tested portable client and checksum
