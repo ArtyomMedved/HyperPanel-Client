@@ -4,3 +4,5 @@
 /gen/
 .DS_Store
 /dist/
+
+/tests/node_modules/
