@@ -1,0 +1,120 @@
+name: HyperPanel Client checks
+on:
+  push:
+    branches: [main, develop, 'codex/windows-*']
+  pull_request:
+  workflow_dispatch:
+# A new revision supersedes only checks for the same pull request.
+concurrency:
+  group: client-checks-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+permissions:
+  contents: read
+jobs:
+  mac:
+    if: github.event_name != 'push' || !startsWith(github.ref, 'refs/heads/codex/windows-')
+    runs-on: macos-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - run: cargo test --locked
+      - run: cargo build --locked --release --features tauri/custom-protocol
+      - run: bash tests/package-mac.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HyperPanel-macOS-arm64-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            dist/HyperPanel-Client-*-macOS-arm64.zip
+            dist/HyperPanel-Client-*-macOS-arm64.zip.sha256
+          retention-days: 5
+          if-no-files-found: error
+  windows:
+    env:
+      CLIENT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CLIENT_SHA }}
+          persist-credentials: false
+      - name: Get pinned panel assets for the offline test
+        uses: actions/checkout@v4
+        with:
+          repository: susan-martinez624/HyperPanel-Server
+          ref: e451a5cd6cbb629aa5d030c6bea3a9a70072badb
+          path: panel-assets
+          persist-credentials: false
+          sparse-checkout: mac-client/ui
+      - name: Build portable Windows client and check its window name in WebView2
+        shell: pwsh
+        run: |
+          python windows/build.py --test-window
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Open local form from extracted ZIP
+        id: portable
+        shell: pwsh
+        run: |
+          $archives = @(Get-ChildItem dist -Filter 'HyperPanel-Client-*-Windows-x64.zip')
+          if ($archives.Count -ne 1) { throw 'Expected one Windows archive' }
+          $zip = $archives[0]
+          $hash = (Get-FileHash -LiteralPath $zip.FullName -Algorithm SHA256).Hash
+          if ((Get-Content -Raw -LiteralPath "$($zip.FullName).sha256").Trim() -ne "$hash  $($zip.Name)") {
+            throw 'Windows ZIP checksum mismatch'
+          }
+          $folder = Join-Path $env:RUNNER_TEMP ("HyperPanel smoke " + [guid]::NewGuid())
+          Expand-Archive -LiteralPath $archives[0].FullName -DestinationPath $folder
+          $app = Join-Path $folder 'HyperPanel'
+          if (!(Test-Path "$app/HyperPanelProxy.exe" -PathType Leaf)) { throw 'Missing SSH helper' }
+          $extra = Get-ChildItem $folder -Recurse -Force -File -Filter '*.exe' | Where-Object {
+            $_.FullName -notin @("$app\HyperPanel.exe", "$app\HyperPanelProxy.exe")
+          }
+          if ($extra) { throw 'Unexpected executable in portable ZIP' }
+          $process = Start-Process "$app/HyperPanel.exe" -ArgumentList '--smoke' -PassThru
+          if (!$process.WaitForExit(60000)) {
+            $process.Kill()
+            throw 'WebView2 launch timed out'
+          }
+          if ($process.ExitCode -ne 0) { throw "Local form check failed ($($process.ExitCode))" }
+          if (!(Test-Path "$app/TestProfile" -PathType Container)) { throw 'Missing test profile' }
+          "app=$app" >> $env:GITHUB_OUTPUT
+      - name: Check sign-in, metrics, recovery and logout in the extracted client
+        shell: pwsh
+        env:
+          CLIENT_DIR: ${{ steps.portable.outputs.app }}
+        run: |
+          python tests/login-refresh.py "$env:CLIENT_DIR"
+          if ($LASTEXITCODE) { throw 'Login refresh regression failed' }
+          python tests/windows-flow.py "$env:CLIENT_DIR" panel-assets
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Save tested portable client and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: HyperPanel-Windows-x64-${{ env.CLIENT_SHA }}
+          path: |
+            dist/HyperPanel-Client-*-Windows-x64.zip
+            dist/HyperPanel-Client-*-Windows-x64.zip.sha256
+          if-no-files-found: error
+          retention-days: 5
+          compression-level: 0
+  browsers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '24.21.0'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: ./node_modules/.bin/playwright install --with-deps chromium webkit
+      - run: npm test

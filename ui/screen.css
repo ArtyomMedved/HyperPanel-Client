@@ -115,3 +115,7 @@ button:disabled::after { content: ""; position: absolute; bottom: 0; left: 0; wi
 }
 .foot[data-state="offline"]::before { background: #ffb697 }
 .foot[data-state="checking"]::before { background: #a6bdd4 }
+
+.foot[data-state="idle"]::before { background: #899db5 }
+#connection[data-state="offline"], #connection[data-state="invalid"] { color: #ffbf9e }
+#server[aria-invalid="true"] { border-color: #ffb697; box-shadow: 0 0 0 3px #ffb69722 }
