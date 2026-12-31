@@ -31,12 +31,16 @@
 
 ## Что можно делать
 
+Откройте снимок в полном размере, чтобы рассмотреть графики или меню машины. Данные в примерах вымышлены.
+
 | [Обзор хоста](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/host.png) | [Виртуальные машины](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/vms.png) |
 | --- | --- |
-| ![Нагрузка](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/host.png) | ![Список машин](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/vms.png) |
+| [![Графики процессора, памяти и видеокарты](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/host.png)](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/host.png) | [![Поиск и сортировка виртуальных машин](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/vms.png)](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/vms.png) |
 | Проверяйте процессор, память и диски. | Управляйте питанием и открывайте консоль. |
 
 [Адрес сервера на Mac](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/start.png)　·　[История нагрузки](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/history.png)　·　[Действия с ВМ](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/actions.png)　·　[Настройка ресурсов](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/resources.png)
+
+## Подключение по SSH
 
 Для SSH укажите имя пользователя гостевой ОС с учётом регистра. В Windows потребуется компонент «Клиент OpenSSH», на Mac — OpenSSH и системный Ruby. Сначала введите пароль HyperPanel для туннеля. Сверьте отпечаток ключа и войдите в гостевую систему.
 
