@@ -18,9 +18,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - run: cargo test --locked
-      - run: cargo build --locked --release
+      - run: cargo build --locked --release --features tauri/custom-protocol
+      - run: bash tests/package-mac.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HyperPanel-macOS-arm64-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            dist/HyperPanel-Client-*-macOS-arm64.zip
+            dist/HyperPanel-Client-*-macOS-arm64.zip.sha256
+          retention-days: 5
+          if-no-files-found: error
   windows:
     env:
       CLIENT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -34,8 +44,8 @@ jobs:
       - name: Get pinned panel assets for the offline test
         uses: actions/checkout@v4
         with:
-          repository: ArtyomMedved/HyperPanel-Server
-          ref: 1c1f45737385f2223dea2989729c2fbbcd3b4bb9
+          repository: susan-martinez624/HyperPanel-Server
+          ref: e451a5cd6cbb629aa5d030c6bea3a9a70072badb
           path: panel-assets
           persist-credentials: false
           sparse-checkout: mac-client/ui
@@ -90,3 +100,21 @@ jobs:
           if-no-files-found: error
           retention-days: 5
           compression-level: 0
+  browsers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '24.21.0'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: ./node_modules/.bin/playwright install --with-deps chromium webkit
+      - run: npm test

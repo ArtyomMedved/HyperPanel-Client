@@ -2,6 +2,10 @@
 
 <p align="center"><a href="https://github.com/ArtyomMedved/HyperPanel">Все компоненты</a>　 /　 <a href="https://artyommedved.github.io/HyperPanel/">Инструкция</a>　 /　 <a href="https://artyommedved.github.io/HyperPanel/#trust">Проверить файл</a>　 /　 <a href="https://github.com/ArtyomMedved/HyperPanel-Client/releases">Релизы</a></p>
 
+## Кандидат 0.3.0-beta.3
+
+[Изменения](CHANGELOG.md). В артефактах этой сборки ищите `HyperPanel-Client-0.3.0-beta.3-Windows-x64.zip` или `HyperPanel-Client-0.3.0-beta.3-macOS-arm64.zip` и соответствующий файл SHA-256. Сверьте контрольную сумму перед распаковкой. Архив macOS подписан локально и не нотарифицирован. Ниже остаются ссылки на предыдущие опубликованные версии.
+
 ## Выберите компьютер для подключения
 
 Открывайте рабочий стол, запускайте виртуальные машины и проверяйте нагрузку удалённого ПК. Для работы нужен [HyperPanel Server на Windows](https://github.com/ArtyomMedved/HyperPanel-Server) и один аккаунт Tailscale на обоих устройствах.
@@ -47,17 +51,16 @@
 
 **macOS.**
 
-На Mac с Xcode Command Line Tools, Rust и Tauri CLI 2 выполните
+На Mac с Xcode Command Line Tools, Rust на Apple Silicon выполните
 
 ```sh
 cargo test --locked
 cargo clippy --locked --all-targets -- -D warnings
-CARGO_TARGET_AARCH64_APPLE_DARWIN_RUSTFLAGS="--remap-path-prefix=$HOME=/build" cargo tauri build --bundles app
-codesign --force --sign - target/release/bundle/macos/HyperPanel.app
-codesign --verify --deep --strict target/release/bundle/macos/HyperPanel.app
+cargo build --locked --release --features tauri/custom-protocol
+bash tests/package-mac.sh
 ```
 
-Сборка появится в target/release/bundle/macos. Основной интерфейс загружается с выбранного сервера. За стартовый экран отвечает ui, за интеграцию macOS — src.
+Архив и контрольная сумма появятся в dist. Основной интерфейс загружается с выбранного сервера. За стартовый экран отвечает ui, за интеграцию macOS — src.
 
 </details>
 
@@ -80,6 +83,7 @@ Windows CI после распаковки переносимого ZIP выпо
 Ответы на POST заданы по порядку, содержимое полей не читается.
 При ошибке или превышении лимита 150 секунд процесс завершается с ошибкой.
 Проверка не охватывает реальную авторизацию, TLS, Tailscale или Hyper-V.
+
 ## Обновление формы входа в Windows
 
 В сборке из этой ветки команда **Разделы → Обновить** на форме входа загружает её заново. Пока идёт запрос, предыдущая форма скрыта. При ошибке или отсутствии ответа за 9 секунд проверьте сеть и Tailscale, затем нажмите **Повторить**. Пароль повторно не отправляется. Для другого адреса выберите **Разделы → Сменить сервер**.
