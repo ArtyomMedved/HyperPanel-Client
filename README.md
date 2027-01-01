@@ -44,6 +44,14 @@
 
 Для SSH укажите имя пользователя гостевой ОС с учётом регистра. В Windows потребуется компонент «Клиент OpenSSH», на Mac — OpenSSH и системный Ruby. Сначала введите пароль HyperPanel для туннеля. Сверьте отпечаток ключа и войдите в гостевую систему.
 
+### Если SSH на Mac не подключается
+
+Кнопка «Подключиться по SSH» открывает Терминал: клиент сам создаёт временные `relay.rb` и `HyperPanel.command` в `/private/tmp/hyperpanel-…` и удаляет их после выхода. При ручном подключении из панели скопируйте команду `ssh` с `ProxyCommand` и держите скачанный `hyperpanel-ssh-v2.rb` в `~/Downloads` под этим именем.
+
+- **Скрипт не найден.** `ruby: No such file or directory -- .../hyperpanel-ssh-v2.rb (LoadError)`, после чего `ssh` пишет `Connection closed by UNKNOWN port 65535` или `kex_exchange_identification`. Значит, нет `~/Downloads/hyperpanel-ssh-v2.rb`: скачайте его кнопкой «Скачать скрипт для Mac» в панели (или ссылкой `curl` из «Скопировать команду установки») и не переименовывайте. Для кнопки в клиенте помощник создаётся заново при каждом нажатии; если Терминал не открылся, проверьте `/usr/bin/ruby` и `/usr/bin/ssh`.
+- **401 панели.** `HyperPanel SSH: HTTPS tunnel refused (401). Incorrect HyperPanel password.` — неверный пароль HyperPanel в приглашении `HyperPanel password:`. Это пароль панели сервера, а не гостевой ОС; ввод не отображается. Проверьте раскладку и регистр и повторите подключение. Отказ `403` означает, что SSH через HTTPS выключен для этой ВМ или нет доступа, `503` — ВМ выключена, SSH недоступен или заняты все туннели.
+- **`Permission denied` гостевой ОС.** `Permission denied, please try again.` или `Permission denied (publickey,password).` — туннель до сервера уже открыт, но SSH-сервер гостевой ОС отклонил вход. Проверьте пароль и имя пользователя гостевой ОС, а также что в гостевой системе запущен SSH-сервер. В Ubuntu имя входа чувствительно к регистру: `guest`, `Guest` и `GUEST` — разные учётные записи. Сверьте точное имя командой `whoami` в консоли гостя и введите его с тем же регистром.
+
 [Первая ВМ](https://artyommedved.github.io/HyperPanel/#vm)　·　[Помощь](https://artyommedved.github.io/HyperPanel/#faq)　·　[Сообщить об ошибке](https://github.com/ArtyomMedved/HyperPanel-Client/issues/new)
 
 <details>
