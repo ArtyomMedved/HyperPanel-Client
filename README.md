@@ -19,7 +19,7 @@
 
 ## От адреса сервера до консоли
 
-![Интерфейс HyperPanel на демонстрационных данных](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/tour.gif)
+![Обзор хоста, меню ВМ и выбор ресурсов в HyperPanel beta.3 на демонстрационных данных](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/tour.gif)
 
 **Windows**　Распакуйте ZIP целиком и запустите **HyperPanel.exe** из папки HyperPanel. Сохраните рядом все DLL, папку ui и помощник SSH. Нужны .NET Framework 4.8 и [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Для запуска клиента права администратора не нужны.
 
@@ -27,14 +27,20 @@
 
 Войдите в Tailscale под тем же аккаунтом, что и на сервере. Вставьте адрес из мастера, нажмите «Подключиться» и введите пароль панели. Чтобы подключиться к другому ПК, откройте **Разделы → Сменить сервер**.
 
-> Windows-сборка без подписи издателя. На Windows проверены запуск и форма адреса. Вход, передача видео и SSH в этой версии пока не проверены на живом сервере. Сборка Mac с локальной подписью без нотариализации Apple. [Сверить файл с релизом](https://artyommedved.github.io/HyperPanel/#trust)
+> Windows-сборка без подписи издателя. В тестовой сборке Windows beta.3 проверены вход, видео и перетаскивание в WebView2. Проверка SSH с отдельной гостевой системой остаётся открытой. Сборка Mac с локальной подписью без нотариализации Apple. [Сверить файл с релизом](https://artyommedved.github.io/HyperPanel/#trust)
 
 ## Что можно делать
 
+Откройте снимок в полном размере, чтобы рассмотреть графики или меню машины. Данные в примерах вымышлены.
+
 | [Обзор хоста](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/host.png) | [Виртуальные машины](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/vms.png) |
 | --- | --- |
-| ![Нагрузка](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/host.png) | ![Список машин](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/vms.png) |
+| [![Графики процессора, памяти и видеокарты](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/host.png)](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/host.png) | [![Поиск и сортировка виртуальных машин](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/vms.png)](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/vms.png) |
 | Проверяйте процессор, память и диски. | Управляйте питанием и открывайте консоль. |
+
+[Адрес сервера на Mac](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/start.png)　·　[История нагрузки](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/history.png)　·　[Действия с ВМ](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/actions.png)　·　[Настройка ресурсов](https://raw.githubusercontent.com/ArtyomMedved/HyperPanel/main/media/resources.png)
+
+## Подключение по SSH
 
 Для SSH укажите имя пользователя гостевой ОС с учётом регистра. В Windows потребуется компонент «Клиент OpenSSH», на Mac — OpenSSH и системный Ruby. Сначала введите пароль HyperPanel для туннеля. Сверьте отпечаток ключа и войдите в гостевую систему.
 
